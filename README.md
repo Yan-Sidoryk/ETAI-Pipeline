@@ -2,6 +2,12 @@
 
 ## Latest changes
 
+**Week 11: outliers and anomaly scores**
+- **New `AnomalyScore` step** (`src/preprocessing.py`): an Isolation Forest or a Local Outlier Factor adds an `anomaly_score` column to the preprocessed features. 
+- **Leak-safe:** `build_pipeline()` puts it right after `"prep"` and before feature selection, so it is re-fitted on the training rows of every fold and never sees the target.
+
+---
+**Week 10**
 - **Choosable numeric imputer:** `preprocessing.imputation.numeric_strategy` picks `median` / `mean` / `knn` / `iterative` (MICE) / `random_forest` (missForest). 
 - **Deployment:** `main.py` saves the fitted pipeline to `models/model.joblib`, and the new `python predict.py [input.csv] [output.csv]` predicts new data with it, without retraining.
 
