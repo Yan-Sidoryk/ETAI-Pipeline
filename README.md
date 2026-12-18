@@ -2,6 +2,12 @@
 
 ## Latest changes
 
+**Week 13: explaining the model**
+- **New `src/explain.py`**, called by `main.py` after the final refit when `explain.enabled` is on in `config.yaml` (new `explain` section; `shap`, `lime` and `matplotlib` added to `requirements.txt`).
+- **Outputs:** plots in `results/explain_<run>/` (`rankings.png`, `shap_bar.png`, `shap_beeswarm.png`, `permutation_importance.png`, `shap_waterfall_<id>.png`, `lime_<id>.png`, `person_<id>.png`), tables in the printed output and the run's report. Scores, predictions and the saved model don't change; a run takes ~30 s longer (5 extra fold refits).
+- **Result** (untuned check run): both rankings agree on the top features: `relationship` first (ROC-AUC drops 0.059 when it is shuffled, mean |SHAP| 0.078), then `education_num`, `age`, `capital_net`; every feature dropped by feature selection (all `v` columns, `workclass`, `native_country`, capital loss) scores 0. 
+
+---
 **Week 11: outliers and anomaly scores**
 - **New `AnomalyScore` step** (`src/preprocessing.py`): an Isolation Forest or a Local Outlier Factor adds an `anomaly_score` column to the preprocessed features. 
 - **Leak-safe:** `build_pipeline()` puts it right after `"prep"` and before feature selection, so it is re-fitted on the training rows of every fold and never sees the target.
@@ -47,10 +53,11 @@ Tuning with feature selection takes several minutes; set `tuning.enabled: false`
 │   ├── evaluate.py          # cross-validation on several metrics, out-of-fold probabilities, confusion matrix + fairness check, paired test
 │   ├── tuning.py            # Optuna tuning + nested cross-validation
 │   ├── predict.py           # predicts label-free rows (data.predict_path) with the refit pipeline
-│   └── results.py           # saves each run's report, and its scores to the scoreboard
+│   ├── results.py           # saves each run's report, and its scores to the scoreboard
+│   └── explain.py           # permutation importance, SHAP and LIME explanations of the final model (week 13)
 ├── predictions/
 │   └── adult_new_predictions.csv
-├── results/                 # created automatically, not tracked in git
+├── results/                 # created automatically, not tracked in git (incl. explain_<run>/ plots)
 └── data/
     ├── adult_train.csv      # 6,000 labelled rows
     ├── adult_new.csv        # 2,000 rows to predict
